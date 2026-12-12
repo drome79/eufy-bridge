@@ -1,5 +1,5 @@
 name: Eufy C37 Bridge
-version: "0.13.4"
+version: "0.13.5"
 slug: eufy_c37_bridge
 description: Bilder der eufyCam C37 über das eufy-sdk für Home Assistant (Generic Camera)
 url: https://github.com/drome79/eufy-c37-bridge
@@ -43,6 +43,7 @@ schema:
   prewarm_seconds: int(0,300)?
   transcode_height: int(360,2160)?
   extra_devices: bool?
+  event_diagnostics: bool?
   port: port
   captcha_answer: str?
   verify_code: str?

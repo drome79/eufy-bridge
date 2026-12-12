@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.13.5
+- **Diagnose Ereignisbilder.** Mit 0.13.4 kam weiterhin kein Ereignisbild an: bei den Kameras meldet das SDK `not-observed`
+  (keine Push-Meldung mit Bild-Link), bei der Türklingel `invalid-image` (Bild geladen, aber kein JPEG). Um die Ursache
+  zu finden, protokolliert die Bridge jetzt:
+  - zu jeder Push-Meldung eine Zeile `[Diagnose]`: Gerät, Ereignis, ob ein Bild-Link dabei ist (nur Host und Endung),
+    die Zuordnung des Bildes (`device`/`station`/`ambiguous`) und die Feldnamen der Meldung,
+  - Warnungen des SDK (vorher verschluckt), u. a. `[stored-snapshot-cache] candidate failed`,
+  - bei `invalid-image` höchstens alle 10 min je Kamera Größe und Kopf des geladenen Bildes und ob der
+    Entschlüsselungs-Schlüssel (p2pDid) vorhanden ist.
+- Neue Option `event_diagnostics` (Standard an) schaltet das ab.
+
 ## 0.13.4
 - **Behoben:** Die Entität „Ereignisbild“ blieb bei Bewegung und Personen leer. Das SDK lädt das Push-Bild im Hintergrund, die
   Bridge fragte aber nur einmal direkt nach dem Ereignis nach. Sie fragt jetzt bis zu 30 s lang nach, ohne die Kamera zu wecken.
