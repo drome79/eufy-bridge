@@ -12,6 +12,8 @@ In Home Assistant bindet man jede Kamera als **Generic Camera** mit der Bild-Adr
   im Protokoll und auf der Statusseite.
 - `full_support`: alle ausgewählten Kameras voll einbinden (MQTT-Entitäten, Schalter, Ereignisbild), nicht nur die C37.
   Für Installationen ohne `eufy-security-ws`. Andere Kameras als die C37 werden dabei nie von selbst geweckt.
+- `event_diagnostics` (Standard an): schreibt zu jeder Eufy-Push-Meldung eine Zeile `[Diagnose]` ins Protokoll
+  (Bild-Link ja/nein, Zuordnung, Felder – ohne vollständigen Link) und gibt Warnungen des SDK aus. Mit `false` aus.
 - `refresh_minutes`: Alle wie viele Minuten ein frisches Live-Bild geholt wird (0 = nie, nur bei Ereignissen).
 - `min_live_interval_minutes`: Mindestabstand zwischen zwei Live-Bildern pro Kamera (Akku).
 - `port`: HTTP-Port (Standard 8099).

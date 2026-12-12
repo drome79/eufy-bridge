@@ -45,6 +45,8 @@ const STATE_POLL_MS = 60_000;
 const PREWARM_S = Number(opts.prewarm_seconds ?? 45); // Schalter, Akku, Signal der Kameras nachlesen (gepufferte Werte, weckt nicht)
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
+// Ab 0.13.5: Diagnose der Ereignisbilder (Push-Inhalt, SDK-Warnungen, Kopf des geladenen Bildes). Standard an.
+const EVENT_DIAG = opts.event_diagnostics !== false;
 
 // "Hintertür" -> "hintertuer"
 const slugify = (s) =>
@@ -322,7 +324,58 @@ const eufy = new EufyMega({
   password: opts.password || "-",
   countryCode: opts.country || "DE",
   store: new FileSessionStore(path.join(DATA, "eufy-session.json")),
+  logger: sdkLogger(),
 });
+
+// SDK-Logger: Warnungen/Fehler immer ins Log; Debug nur Push- und Ereignisbild-Zeilen und nur mit Diagnose
+function sdkLogger() {
+  const fmt = (m, x) => {
+    let s = String(m ?? "");
+    if (x !== undefined) { try { s += " " + JSON.stringify(x); } catch {} }
+    return s.replace(/(token|sign|auth|key)=[^&\s"]+/gi, "$1=***").slice(0, 400);
+  };
+  return {
+    debug: (m, x) => { if (EVENT_DIAG && /\[(push|stored-snapshot)/.test(String(m))) log("[SDK]", fmt(m, x)); },
+    info: () => {},
+    warn: (m, x) => log("[SDK]", fmt(m, x)),
+    error: (m, x) => log("[SDK]", fmt(m, x)),
+  };
+}
+
+// Diagnose: Was steckt in der Push-Meldung? (Bild-Link ja/nein, Zuordnung, Felder; kein vollstaendiger Link)
+function describeUrl(u) {
+  try { const x = new URL(u); return `${x.host}/…${x.pathname.match(/\.[a-z0-9]{2,5}$/i)?.[0] ?? ""}`; }
+  catch { return "(kein gueltiger Link)"; }
+}
+eufy.on("push", (ev) => {
+  if (!EVENT_DIAG) return;
+  const sns = [ev?.deviceSn, ev?.stationSn].filter(Boolean);
+  const cam = Object.values(state.cameras).find((c) => c.sn && sns.includes(c.sn));
+  const extra = state.extras.find((d) => sns.includes(d.sn));
+  const name = cam?.name ?? extra?.name ?? `unbekannt (${sns.map((s) => String(s).slice(-4)).join("/") || "ohne SN"})`;
+  const url = ev?.thumbnailUrl;
+  const att = ev?.thumbnailCandidate?.attribution?.kind ?? "-";
+  const keys = Object.keys(ev?.payload ?? {}).sort().join(",").slice(0, 200);
+  if (cam && url) cam.lastThumbUrl = url;
+  log(`[Diagnose] ${name}: Push ${ev?.eventName ?? ev?.eventType ?? "?"} | Bild-Link: ${url ? describeUrl(url) : "nein"} | Zuordnung: ${att} | Felder: ${keys}`);
+});
+
+// Diagnose bei "invalid-image": Bild selbst laden und den Kopf zeigen (verschluesselt? Format? Schluessel da?)
+async function diagnoseInvalidImage(cam) {
+  const url = cam.lastThumbUrl;
+  if (!url || typeof eufy.mega?.downloadMedia !== "function") return log(`[Diagnose] ${cam.name}: kein Bild-Link zum Nachladen`);
+  try {
+    const data = await withTimeout(eufy.mega.downloadMedia(url), 20_000, "Bild nachladen");
+    const head = Buffer.from(data ?? []).subarray(0, 16);
+    const devs = eufy.registry?.list?.() ?? [];
+    const dev = devs.find((d) => d.sn === cam.sn);
+    const stationKey = dev?.stationSn || dev?.sn;
+    const p2p = devs.find((d) => d.sn === stationKey)?.p2pDid;
+    log(`[Diagnose] ${cam.name}: Bild ${data?.length ?? 0} Bytes, Kopf ${head.toString("hex")} ("${head.toString("latin1").replace(/[^\x20-\x7e]/g, ".")}"), Station ${stationKey && stationKey !== cam.sn ? "eigene Basis" : "selbst"}, p2pDid ${p2p ? "vorhanden" : "fehlt"}`);
+  } catch (err) {
+    log(`[Diagnose] ${cam.name}: Bild nachladen fehlgeschlagen (${String(err?.message ?? err).slice(0, 120)})`);
+  }
+}
 eufy.on("error", (e) => log("[SDK]", String(e?.message ?? e).slice(0, 300)));
 
 async function login() {
@@ -834,6 +887,11 @@ async function awaitEventImage(cam, eventName) {
       } catch (err) { reason = err?.reason ?? String(err?.message ?? err).slice(0, 120); }
     }
     log(`${cam.name}: Ereignisbild nicht verfuegbar (${cam.eventImageName}: ${reason})`);
+    // Hoechstens alle 10 min je Kamera nachladen, um Eufy nicht mit Abrufen zu fluten
+    if (EVENT_DIAG && reason === "invalid-image" && Date.now() - (cam.diagInvalidAt ?? 0) > 600_000) {
+      cam.diagInvalidAt = Date.now();
+      await diagnoseInvalidImage(cam);
+    }
   } catch (err) {
     log(`${cam.name}: Ereignisbild nicht verfuegbar (${String(err?.message ?? err).slice(0, 120)})`);
   } finally {
