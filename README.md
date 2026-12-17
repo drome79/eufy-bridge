@@ -54,11 +54,12 @@ unabhängig davon und kann parallel dazu laufen.
 1. In Home Assistant: **Einstellungen → Add-ons → Add-on-Store**.
 2. Oben rechts im Menü (⋮) **Repositories** wählen und diese Adresse eintragen:
    ```
-   https://github.com/drome79/eufy-c37-bridge
+   https://github.com/drome79/eufy-bridge
    ```
-   Wer das Repository noch unter der alten Adresse `https://github.com/drome79/ha-addons` eingetragen hat,
-   lässt sie einfach stehen: GitHub leitet sie weiter, Updates kommen weiterhin an. Bitte die Adresse in
-   Home Assistant **nicht** austauschen, sonst gilt das Add-on als neu und muss neu eingerichtet werden.
+   Wer das Repository noch unter einer alten Adresse (`https://github.com/drome79/eufy-c37-bridge` oder
+   `https://github.com/drome79/ha-addons`) eingetragen hat, lässt sie einfach stehen: GitHub leitet sie weiter, Updates
+   kommen weiterhin an. Bitte die Adresse in Home Assistant **nicht** austauschen, sonst gilt das Add-on als neu und
+   muss neu eingerichtet werden.
 3. Im Store erscheint **Eufy Bridge**. Installieren, in der **Konfiguration** E-Mail und Passwort des Eufy-Kontos eintragen, speichern, starten.
 4. **Geräte auswählen:** Am Add-on **„Benutzeroberfläche öffnen“** (oder **Eufy Bridge** in der Seitenleiste). Dort stehen alle
    Geräte des Eufy-Kontos mit Typ und Modell zum Anhaken. **Speichern und neu starten** trägt sie unter `cameras` ein.
