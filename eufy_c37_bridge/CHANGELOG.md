@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.6
+- Das Add-on heißt jetzt **Eufy Bridge** (Kennung und Funktion unverändert). Keine Code-Änderung: neue Beschreibung und die
+  vollständige Geräteliste (102 Typen) in der README, Repository umbenannt in `eufy-bridge` (alte Adressen leiten weiter).
+
 ## 0.13.5
 - **Diagnose Ereignisbilder.** Mit 0.13.4 kam weiterhin kein Ereignisbild an: bei den Kameras meldet das SDK `not-observed`
   (keine Push-Meldung mit Bild-Link), bei der Türklingel `invalid-image` (Bild geladen, aber kein JPEG). Um die Ursache

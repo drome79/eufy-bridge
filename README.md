@@ -8,7 +8,7 @@ Add-on-Repository für Home Assistant OS. Enthält derzeit ein Add-on:
 
 | Add-on | Version | Zweck |
 |---|---|---|
-| [Eufy Bridge](eufy_c37_bridge/) | 0.13.5 | Allgemeine **Eufy-Einbindung** für Home Assistant: Kameras, Türklingeln, HomeBase, Türsensoren und mehr, mit Bildern, Livevideo, Ereignissen und Schaltern |
+| [Eufy Bridge](eufy_c37_bridge/) | 0.13.6 | Allgemeine **Eufy-Einbindung** für Home Assistant: Kameras, Türklingeln, HomeBase, Türsensoren und mehr, mit Bildern, Livevideo, Ereignissen und Schaltern |
 
 Ursprünglich entstand das Projekt, um die **eufyCam C37** (T814X / T814XS) einzubinden, die die bisherige Eufy-Anbindung
 (`eufy-security-ws`) nicht kennt. Inzwischen ist daraus ein allgemeines Eufy-Werkzeug geworden. Der Name des Repositorys,
