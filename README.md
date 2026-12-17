@@ -137,6 +137,188 @@ Gerät in Betrieb hat. Wer eines besitzt und testen möchte, ist willkommen: Die
 Sie haben eigene Befehle, die die Bridge nicht umsetzt. Die Zahlen stammen aus der Gerätetabelle des SDKs und sagen nur,
 welche Typen **bekannt** sind, nicht, dass sie fehlerfrei laufen.
 
+#### Alle bekannten Geräte
+
+Vollständige Liste der Gerätetypen, die das `eufy-sdk` 0.5.0 kennt (aufgeklappt je Gruppe). Die Namen stammen aus den
+Gerätetabellen von `eufy-security-client` 3.6.0 und `eufy-sdk`; wo eine Typnummer dort keinen Produktnamen hat, steht der
+SDK-Typname („SDK-Typname“). Die Typnummer meldet Eufy selbst, das Modell (T-Nummer) steht in der Eufy-App unter den
+Geräteinformationen. Welche Geräte davon **getestet** sind, steht oben, alle anderen sind „erkannt, ungetestet“.
+Die eufyCam C37 (T814X / T814XS) wird über ihr Modell erkannt und taucht deshalb hier nicht als eigene Typnummer auf.
+
+<details>
+<summary><b>Kameras</b> (46)</summary>
+
+| Typ-Nr. | Gerät |
+|---|---|
+| 1 | Camera |
+| 4 | Camera E |
+| 8 | Camera 2 |
+| 9 | eufyCam S210 (eufyCam 2C) |
+| 14 | eufyCam S221 (eufyCam 2 Pro) |
+| 15 | eufyCam S220 (eufyCam 2C Pro) |
+| 19 | eufyCam S330 (eufyCam 3) |
+| 23 | eufyCam S300 (eufyCam 3C) |
+| 24 | eufyCam E330 (Professional) |
+| 26 | eufyCam S3 Pro |
+| 30 | Indoor Camera |
+| 31 | Indoor Camera PT |
+| 32 | Solo Camera |
+| 33 | Solo Camera Pro |
+| 34 | Indoor Camera 1080 |
+| 35 | Indoor Camera PT 1080 |
+| 44 | Outdoor Camera 1080P No Light |
+| 45 | Outdoor Camera 2k |
+| 46 | Outdoor Camera 1080P |
+| 48 | Solo Camera S340 (Outdoor Pan & Tilt, T8170) |
+| 49 | Camera E40 (SDK-Typname) |
+| 60 | Solo Camera Spotlight 1080p |
+| 61 | Solo Camera Spotlight 2k |
+| 62 | Solo Camera Spotlight Solar |
+| 63 | Solo Camera S230 |
+| 64 | Solo Camera C210 |
+| 88 | Solo Camera E30 |
+| 89 | Camera S4 (SDK-Typname) |
+| 98 | Solocam E42 (SDK-Typname) |
+| 100 | Indoor Cost Down Camera |
+| 101 | Camera Gun |
+| 102 | Camera Snail |
+| 104 | Indoor Camera S350 |
+| 105 | Indoor Pt Camera E30 (SDK-Typname) |
+| 110 | Starlight 4G LTE |
+| 111 | Camera 4g S330 (SDK-Typname) |
+| 131 | Camera Garage T8453 Common |
+| 132 | Garage-Control Cam E110 (T8452) |
+| 133 | Garage-Control Cam E120 (T8453) |
+| 301 | Camera Poe S4 (SDK-Typname) |
+| 10006 | Indoor 8w11 (SDK-Typname) |
+| 10008 | Indoor Cam C220 (T8W11C) |
+| 10009 | Indoor Cam C210 (T8419) |
+| 10010 | Indoor Cam C220 (T8W11C) |
+| 10011 | Indoor Pt Camera C220 V3 (SDK-Typname) |
+| 10035 | eufyCam C35 (T8110) |
+
+</details>
+
+<details>
+<summary><b>Türklingeln</b> (8)</summary>
+
+| Typ-Nr. | Gerät |
+|---|---|
+| 5 | Doorbell |
+| 7 | Battery Doorbell |
+| 16 | Battery Doorbell 2 |
+| 91 | Video Doorbell Dual |
+| 93 | Video Doorbell Dual (Wired) |
+| 94 | Video Doorbell Dual (E340) |
+| 95 | Video Doorbell (C30) |
+| 96 | Battery Doorbell C31 (SDK-Typname) |
+
+</details>
+
+<details>
+<summary><b>Floodlight- und Wandleuchten-Kameras</b> (8)</summary>
+
+| Typ-Nr. | Gerät |
+|---|---|
+| 3 | Floodlight |
+| 37 | Floodlight 8422 |
+| 38 | Floodlight 8423 |
+| 39 | Floodlight 2 |
+| 47 | Floodlight Camera E340 |
+| 87 | Floodlight Camera E30 |
+| 151 | Wired Wall Light Cam S100 (T84A1) |
+| 10005 | Solar Wall Light Cam S120 (T81A0) |
+
+</details>
+
+<details>
+<summary><b>Stationen und Chimes</b> (6)</summary>
+
+| Typ-Nr. | Gerät |
+|---|---|
+| 0 | Station |
+| 18 | HomeBase S380 (HomeBase 3; T8030) |
+| 25 | MiniBase Chime |
+| 27 | Station 9000 (SDK-Typname) |
+| 28 | HomeBase Mini (T8025) |
+| 300 | Nvr S4 Max (SDK-Typname) |
+
+</details>
+
+<details>
+<summary><b>Sensoren, Keypad und Sirenen</b> (9)</summary>
+
+| Typ-Nr. | Gerät |
+|---|---|
+| 2 | Sensor (T8900) |
+| 10 | Motion Sensor (T8910) |
+| 11 | Keypad |
+| 20 | Water Freeze Sensor 8920 (SDK-Typname) |
+| 21 | Siren Sensor (SDK-Typname) |
+| 22 | Smoke Sensor (SDK-Typname) |
+| 123 | Siren Sensor E20 (SDK-Typname) |
+| 126 | Entry Sensor E20 (SDK-Typname) |
+| 127 | Pir Sensor E20 (SDK-Typname) |
+
+</details>
+
+<details>
+<summary><b>Türschlösser</b> (16) – <b>nicht unterstützt</b></summary>
+
+| Typ-Nr. | Gerät |
+|---|---|
+| 50 | Lock Basic |
+| 51 | Lock Advanced |
+| 52 | Lock Basic No Finger |
+| 53 | Lock Basic Advanced No Finger |
+| 54 | Retrofit Smart Lock E110 (T8503) |
+| 55 | Video Smart Lock S330 (T8530) |
+| 56 | Lock 85A3 |
+| 57 | Lock 8592 |
+| 58 | Retrofit Smart Lock E130 (T8504) |
+| 180 | Smart Lock C210 (T8502) |
+| 184 | Smart Lock C220 (T8506) |
+| 189 | Lock 8531 (SDK-Typname) |
+| 201 | Lock 85l0 (SDK-Typname) |
+| 202 | Lock 85d0 (SDK-Typname) |
+| 203 | Lock 85v0 (SDK-Typname) |
+| 209 | Lock 85p0 (SDK-Typname) |
+
+</details>
+
+<details>
+<summary><b>Tresore</b> (4) – <b>nicht unterstützt</b></summary>
+
+| Typ-Nr. | Gerät |
+|---|---|
+| 140 | Smart Safe S10 (T7400) |
+| 141 | Smart Safe S12 (T7401) |
+| 142 | Smart Safe (T7402) |
+| 143 | Smart Safe (T7403) |
+
+</details>
+
+<details>
+<summary><b>Tracker</b> (4) – <b>nicht unterstützt</b></summary>
+
+| Typ-Nr. | Gerät |
+|---|---|
+| 157 | SmartTrack Link (T87B0) |
+| 159 | SmartTrack Card (T87B2) |
+| 161 | Tracker 87b4 (SDK-Typname) |
+| 162 | Tracker 87b5 (SDK-Typname) |
+
+</details>
+
+<details>
+<summary><b>Paketbox</b> (1) – <b>nicht unterstützt</b></summary>
+
+| Typ-Nr. | Gerät |
+|---|---|
+| 90 | Smart Drop S300 (T8790) |
+
+</details>
+
 ### Optionen
 
 | Option | Standard | Bedeutung |
