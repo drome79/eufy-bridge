@@ -2,13 +2,18 @@
 
 Add-on-Repository für Home Assistant OS. Enthält derzeit ein Add-on:
 
-> **⚠️ Alpha-Status:** Die Eufy C37 Bridge wurde mit KI-Unterstützung „vibe gecoded“ und befindet sich daher noch in der
+> **⚠️ Alpha-Status:** Die Eufy Bridge wurde mit KI-Unterstützung „vibe gecoded“ und befindet sich daher noch in der
 > **Alpha-Phase**. Sie läuft im eigenen Haushalt, ist aber weder umfassend getestet noch geprüft. Fehler, Abstürze und
 > Änderungen ohne Vorwarnung sind möglich – Nutzung auf eigenes Risiko, nicht für sicherheitskritische Zwecke verlassen.
 
 | Add-on | Version | Zweck |
 |---|---|---|
-| [Eufy C37 Bridge](eufy_c37_bridge/) | 0.13.5 | Bindet die **eufyCam C37** (T814X / T814XS) in Home Assistant ein: Bilder, Livevideo, Bewegung, Akku |
+| [Eufy Bridge](eufy_c37_bridge/) | 0.13.5 | Allgemeine **Eufy-Einbindung** für Home Assistant: Kameras, Türklingeln, HomeBase, Türsensoren und mehr, mit Bildern, Livevideo, Ereignissen und Schaltern |
+
+Ursprünglich entstand das Projekt, um die **eufyCam C37** (T814X / T814XS) einzubinden, die die bisherige Eufy-Anbindung
+(`eufy-security-ws`) nicht kennt. Inzwischen ist daraus ein allgemeines Eufy-Werkzeug geworden. Der Name des Repositorys,
+des Ordners `eufy_c37_bridge` und der Add-on-Kennung bleibt aus Kompatibilitätsgründen bestehen, damit bestehende
+Installationen weiter Updates bekommen.
 
 ## Voraussetzungen
 
@@ -18,7 +23,7 @@ Add-on-Repository für Home Assistant OS. Enthält derzeit ein Add-on:
 |---|---|
 | Home Assistant **OS** oder **Supervised** | Add-ons gibt es nur dort. Mit Home Assistant Container oder Core funktioniert das Add-on nicht. |
 | Architektur `amd64` oder `aarch64` | z. B. Mini-PC/NUC oder Raspberry Pi 4/5 mit 64-Bit-HAOS |
-| Eufy-Konto mit mindestens einer **eufyCam C37** (T814X / T814XS) | Die Kamera muss in der Eufy-App eingerichtet sein. Empfohlen: ein eigenes Konto nur für Home Assistant, in der Eufy-App als Gast freigegeben. |
+| Eufy-Konto mit mindestens einem **unterstützten Eufy-Gerät** (siehe [Unterstützte Geräte](#unterstützte-eufy-geräte)) | Das Gerät muss in der Eufy-App eingerichtet sein. Empfohlen: ein eigenes Konto nur für Home Assistant, in der Eufy-App als Gast freigegeben. |
 | Internetzugang des Home-Assistant-Servers | für die Anmeldung bei Eufy und für den Bau des Add-ons (lädt Node.js-Pakete und das Basis-Image) |
 | Kameras im selben Netz erreichbar | Livebilder kommen per P2P (UDP); das Add-on läuft deshalb im Host-Netzwerk |
 
@@ -49,23 +54,24 @@ unabhängig davon und kann parallel dazu laufen.
 1. In Home Assistant: **Einstellungen → Add-ons → Add-on-Store**.
 2. Oben rechts im Menü (⋮) **Repositories** wählen und diese Adresse eintragen:
    ```
-   https://github.com/drome79/eufy-c37-bridge
+   https://github.com/drome79/eufy-bridge
    ```
-   Wer das Repository noch unter der alten Adresse `https://github.com/drome79/ha-addons` eingetragen hat,
-   lässt sie einfach stehen: GitHub leitet sie weiter, Updates kommen weiterhin an. Bitte die Adresse in
-   Home Assistant **nicht** austauschen, sonst gilt das Add-on als neu und muss neu eingerichtet werden.
-3. Im Store erscheint **Eufy C37 Bridge**. Installieren, in der **Konfiguration** E-Mail und Passwort des Eufy-Kontos eintragen, speichern, starten.
+   Wer das Repository noch unter einer alten Adresse (`https://github.com/drome79/eufy-c37-bridge` oder
+   `https://github.com/drome79/ha-addons`) eingetragen hat, lässt sie einfach stehen: GitHub leitet sie weiter, Updates
+   kommen weiterhin an. Bitte die Adresse in Home Assistant **nicht** austauschen, sonst gilt das Add-on als neu und
+   muss neu eingerichtet werden.
+3. Im Store erscheint **Eufy Bridge**. Installieren, in der **Konfiguration** E-Mail und Passwort des Eufy-Kontos eintragen, speichern, starten.
 4. **Geräte auswählen:** Am Add-on **„Benutzeroberfläche öffnen“** (oder **Eufy Bridge** in der Seitenleiste). Dort stehen alle
    Geräte des Eufy-Kontos mit Typ und Modell zum Anhaken. **Speichern und neu starten** trägt sie unter `cameras` ein.
 
 ---
 
-## Eufy C37 Bridge
+## Eufy Bridge
 
-Die eufyCam C37 wird von der bisherigen Eufy-Einbindung (`eufy-security-ws` / `eufy-security-client`) nicht unterstützt –
-dort taucht sie nur als „unbekanntes Gerät“ auf. Diese Bridge nutzt stattdessen das neuere, inoffizielle
-[`@mega-yfue/eufy-sdk`](https://github.com/mega-yfue/eufy-sdk), das die C37 als Kamera erkennt, und stellt sie
-Home Assistant über einfache HTTP-Adressen und MQTT bereit.
+Eine allgemeine Eufy-Anbindung für Home Assistant. Sie nutzt das neuere, inoffizielle
+[`@mega-yfue/eufy-sdk`](https://github.com/mega-yfue/eufy-sdk) und stellt die Geräte Home Assistant über einfache
+HTTP-Adressen und MQTT bereit. Das SDK kennt auch Geräte, die die bisherige Eufy-Einbindung (`eufy-security-ws` /
+`eufy-security-client`) nicht unterstützt, allen voran die **eufyCam C37**, die dort nur als „unbekanntes Gerät“ auftaucht.
 
 ### Funktionen
 
@@ -97,7 +103,10 @@ Home Assistant über einfache HTTP-Adressen und MQTT bereit.
 ### Unterstützte Eufy-Geräte
 
 Welche Funktionen ein Gerät bekommt, richtet sich nach den Fähigkeiten, die das `eufy-sdk` für das Gerät meldet.
-Bisher im echten Betrieb gesehen:
+
+#### Im echten Betrieb getestet
+
+Diese Geräte laufen bei den Entwicklern im Alltag:
 
 | Gerät | Modell | Was die Bridge liefert | Stand |
 |---|---|---|---|
@@ -109,9 +118,24 @@ Bisher im echten Betrieb gesehen:
 | Keypad | T8960 | Lädt, Funksignal | getestet |
 | weitere Akku-Kameras | T8140-Z, T8142-R | als Kamera erkannt, Livevideo; mit `full_support` Sensoren und Schalter | erkannt, Funktionen noch nicht bestätigt |
 
-**Andere Eufy-Geräte** werden ebenfalls angezeigt, sobald das SDK sie kennt: Jede Kamera bekommt mindestens das Livevideo,
-Stationen mit Alarmmodus ein Alarmpanel, Kontaktsensoren offen/zu, Klingeln das Klingel-Signal. Bewusst **nicht** angeboten
-werden Sirenen. Schlösser, Paketboxen (SmartDrop), Staubsauger und andere Gerätearten unterstützt die Bridge nicht.
+#### Vom SDK erkannt, aber noch nicht getestet
+
+Das `eufy-sdk` (0.5.0) kennt **102 Gerätetypen**. Die Bridge behandelt sie nach ihrer Art. Für die folgenden Gruppen gilt:
+Die Geräte werden erkannt und in der Auswahlseite angeboten, die Funktionen sind aber **ungetestet**, solange niemand das
+Gerät in Betrieb hat. Wer eines besitzt und testen möchte, ist willkommen: Die Diagnose-Zeilen im Protokoll
+(Option `event_diagnostics`) helfen bei der Fehlersuche, Rückmeldungen gern als Issue.
+
+| Gruppe | Typen im SDK | Beispiele | Was die Bridge anbietet |
+|---|---|---|---|
+| Kameras | 46 | Solo-Kameras (auch Solar), Indoor-Kameras (Pan & Tilt, S350, C-Serie), eufyCam 2/3, Outdoor-Pan/Tilt (z. B. **S340**), Garagenkameras, S4, 4G S330 | Standbild und Livevideo; mit `full_support` Bewegung, Person, Akku, Schalter, Ereignisbild; Schwenken, wo das SDK es meldet |
+| Türklingeln | 8 | Akku-Klingeln, Video Doorbell Dual, C30/C31, E340 | Livevideo, Klingeln, Ereignisbild |
+| Floodlight- und Wandleuchten-Kameras | 8 | Floodlight Cam (8422–8426), Wall Light Cam | wie Kameras, dazu Licht-Schalter |
+| Stationen und Chimes | 6 | HomeBase 3, HomeBase Mini, Minibase Chime, HomeBase S1 Pro, NVR S4 Max | Alarmpanel, wenn die Station Alarmmodi hat |
+| Sensoren | 9 | Türsensoren (auch E20), Bewegungsmelder (PIR), Keypad, Wasser-, Rauchmelder, Sirenen | Kontakt offen/zu, Akku schwach; Sirenen bewusst **nicht** |
+
+**Nicht unterstützt:** Türschlösser (16 Typen), Tresore (4), Tracker (4), SmartDrop (1) sowie Staubsauger und Solix-Geräte.
+Sie haben eigene Befehle, die die Bridge nicht umsetzt. Die Zahlen stammen aus der Gerätetabelle des SDKs und sagen nur,
+welche Typen **bekannt** sind, nicht, dass sie fehlerfrei laufen.
 
 ### Optionen
 

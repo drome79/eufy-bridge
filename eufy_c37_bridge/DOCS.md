@@ -1,8 +1,10 @@
-# Eufy C37 Bridge
+# Eufy Bridge
 
-Holt Bilder der eufyCam C37 (T814X/T814XS) über das inoffizielle
-[`@mega-yfue/eufy-sdk`](https://github.com/mega-yfue/eufy-sdk) und stellt sie im Heimnetz als JPEG bereit.
+Allgemeine Eufy-Anbindung für Home Assistant (ursprünglich nur für die eufyCam C37, daher der Ordnername). Holt Bilder,
+Livevideo und Ereignisse von Eufy-Kameras, Türklingeln, HomeBase und Sensoren über das inoffizielle
+[`@mega-yfue/eufy-sdk`](https://github.com/mega-yfue/eufy-sdk) und stellt sie im Heimnetz bereit.
 In Home Assistant bindet man jede Kamera als **Generic Camera** mit der Bild-Adresse ein.
+Welche Geräte unterstützt werden, steht in der [README](../README.md#unterstützte-eufy-geräte).
 
 ## Optionen
 
