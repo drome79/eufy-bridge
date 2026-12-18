@@ -1,5 +1,5 @@
 name: Eufy Bridge
-version: "0.13.6"
+version: "0.13.7"
 slug: eufy_c37_bridge
 description: Allgemeine Eufy-Anbindung (Kameras, Türklingeln, HomeBase, Sensoren) über das eufy-sdk für Home Assistant
 url: https://github.com/drome79/eufy-bridge
@@ -44,6 +44,7 @@ schema:
   transcode_height: int(360,2160)?
   extra_devices: bool?
   event_diagnostics: bool?
+  event_image_p2p: bool?
   port: port
   captcha_answer: str?
   verify_code: str?

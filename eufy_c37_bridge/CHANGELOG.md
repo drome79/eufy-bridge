@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.7
+- **Ereignisbild direkt von der Station.** Die Diagnose aus 0.13.5 hat zwei Ursachen gezeigt:
+  - Türklingel: Eufy schickt das Push-Bild jetzt im Format `v8_eufysecurity:`, das das SDK (auch 0.7.0-beta) nicht
+    entschlüsseln kann (`invalid-image`).
+  - Kameras an der HomeBase: die Push-Meldung enthält keinen Bild-Link (`not-observed`).
+  Beide Meldungen nennen aber den Speicherort des Bildes auf dem Gerät (`pic_filepath`). Fehlt ein brauchbares Push-Bild,
+  fordert die Bridge das Bild per P2P von der Station an (`requestImage` des SDK); es kommt als normales JPEG. Klappt das
+  nicht, bleibt es beim bisherigen Verhalten (Live-Bild nach dem Ereignis) und das Protokoll nennt den Grund.
+- Neue Option `event_image_p2p` (Standard an). Die `[Diagnose]`-Zeile zeigt zusätzlich „Bild auf Gerät: ja/nein“.
+
 ## 0.13.6
 - Das Add-on heißt jetzt **Eufy Bridge** (Kennung und Funktion unverändert). Keine Code-Änderung: neue Beschreibung und die
   vollständige Geräteliste (102 Typen) in der README, Repository umbenannt in `eufy-bridge` (alte Adressen leiten weiter).

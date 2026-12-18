@@ -47,6 +47,8 @@ const PREWARM_S = Number(opts.prewarm_seconds ?? 45); // Schalter, Akku, Signal 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 // Ab 0.13.5: Diagnose der Ereignisbilder (Push-Inhalt, SDK-Warnungen, Kopf des geladenen Bildes). Standard an.
 const EVENT_DIAG = opts.event_diagnostics !== false;
+// Ab 0.13.7: Ereignisbild notfalls per P2P direkt von der Station (Klingel/HomeBase) holen. Standard an.
+const EVENT_IMAGE_P2P = opts.event_image_p2p !== false;
 
 // "Hintertür" -> "hintertuer"
 const slugify = (s) =>
@@ -348,17 +350,59 @@ function describeUrl(u) {
   catch { return "(kein gueltiger Link)"; }
 }
 eufy.on("push", (ev) => {
-  if (!EVENT_DIAG) return;
   const sns = [ev?.deviceSn, ev?.stationSn].filter(Boolean);
   const cam = Object.values(state.cameras).find((c) => c.sn && sns.includes(c.sn));
+  // Speicherort des Ereignisbilds auf Klingel/HomeBase merken: von dort laesst es sich per P2P holen
+  const pic = ev?.payload?.pic_filepath || ev?.payload?.file_path;
+  if (cam && typeof pic === "string" && pic) {
+    const ch = Number(ev?.payload?.channel);
+    cam.lastPic = { path: pic, channel: Number.isInteger(ch) && ch >= 0 ? ch : 0, at: Date.now() };
+  }
+  if (!EVENT_DIAG) return;
   const extra = state.extras.find((d) => sns.includes(d.sn));
   const name = cam?.name ?? extra?.name ?? `unbekannt (${sns.map((s) => String(s).slice(-4)).join("/") || "ohne SN"})`;
   const url = ev?.thumbnailUrl;
   const att = ev?.thumbnailCandidate?.attribution?.kind ?? "-";
   const keys = Object.keys(ev?.payload ?? {}).sort().join(",").slice(0, 200);
   if (cam && url) cam.lastThumbUrl = url;
-  log(`[Diagnose] ${name}: Push ${ev?.eventName ?? ev?.eventType ?? "?"} | Bild-Link: ${url ? describeUrl(url) : "nein"} | Zuordnung: ${att} | Felder: ${keys}`);
+  log(`[Diagnose] ${name}: Push ${ev?.eventName ?? ev?.eventType ?? "?"} | Bild-Link: ${url ? describeUrl(url) : "nein"} | Bild auf Geraet: ${typeof pic === "string" && pic ? "ja" : "nein"} | Zuordnung: ${att} | Felder: ${keys}`);
 });
+
+// Ereignisbild per P2P direkt von der Station (Klingel/HomeBase) holen. Es kommt als normales JPEG und
+// braucht keine Entschluesselung - der Ausweg, wenn das Push-Bild fehlt (HomeBase-Kameras) oder in einem
+// Format kommt, das das SDK nicht kennt (Klingel: "v8_eufysecurity:"). Je Station nur eine Anfrage zugleich.
+const P2P_IMAGE_TIMEOUT_MS = 15_000;
+const p2pImageQueue = new Map();
+function fetchStationImage(cam, pic) {
+  const station = eufy.p2p?.stationKeyOf?.(cam.sn) ?? cam.sn;
+  const prev = p2pImageQueue.get(station) ?? Promise.resolve();
+  const run = prev.catch(() => {}).then(() => requestStationImage(station, pic));
+  p2pImageQueue.set(station, run);
+  run.catch(() => {}).finally(() => { if (p2pImageQueue.get(station) === run) p2pImageQueue.delete(station); });
+  return run;
+}
+async function requestStationImage(station, pic) {
+  if (typeof eufy.p2p?.ensureStation !== "function" || typeof eufy.getP2pSessions !== "function") throw new Error("SDK ohne P2P-Bildabruf");
+  await withTimeout(eufy.p2p.ensureStation(station), 30_000, "Verbindung zur Station");
+  const session = eufy.getP2pSessions().get(station);
+  if (typeof session?.requestImage !== "function") throw new Error("keine P2P-Verbindung zur Station");
+  const accountId = eufy.adminUserIdOf?.(station) ?? eufy.mega?.auth?.userId ?? "";
+  const name = pic.path.split("/").pop();
+  return new Promise((resolve, reject) => {
+    const done = (fn, v) => { clearTimeout(timer); session.off("image", onImage); fn(v); };
+    const onImage = (img) => {
+      const file = String(img?.file ?? "");
+      if (file && file !== pic.path && !file.endsWith(name)) return; // Antwort auf eine andere Anfrage
+      const data = img?.data;
+      if (!data?.length || data[0] !== 0xff || data[1] !== 0xd8) return done(reject, new Error(`kein JPEG (${data?.length ?? 0} Bytes)`));
+      done(resolve, data);
+    };
+    const timer = setTimeout(() => done(reject, new Error("keine Antwort der Station")), P2P_IMAGE_TIMEOUT_MS);
+    session.on("image", onImage);
+    try { session.requestImage(pic.path, { channel: pic.channel, accountId: String(accountId) }); }
+    catch (err) { done(reject, err); }
+  });
+}
 
 // Diagnose bei "invalid-image": Bild selbst laden und den Kopf zeigen (verschluesselt? Format? Schluessel da?)
 async function diagnoseInvalidImage(cam) {
@@ -873,6 +917,7 @@ async function awaitEventImage(cam, eventName) {
   cam.eventImageName = eventName;
   if (cam.eventImageWaiting) return;
   cam.eventImageWaiting = true;
+  const started = Date.now();
   let reason = "unbekannt";
   try {
     const dev = await withTimeout(eufy.getDevice(cam.sn), 20_000, "Ereignisbild");
@@ -885,6 +930,21 @@ async function awaitEventImage(cam, eventName) {
         if (buf?.length && !cam.lastEventImage?.equals(buf)) { store(cam, buf, `event:${cam.eventImageName}`); return; }
         reason = "kein neues Bild";
       } catch (err) { reason = err?.reason ?? String(err?.message ?? err).slice(0, 120); }
+      // Kein brauchbares Push-Bild: das Bild von der Station holen (je Speicherort ein Versuch).
+      // Bei "pending" laedt das SDK noch - dann erst kurz vor Ablauf der Wartezeit.
+      const pic = cam.lastPic;
+      const late = Date.now() > cam.eventImageDeadline - 10_000;
+      if (EVENT_IMAGE_P2P && pic && pic.at >= started - 60_000 && pic.path !== cam.p2pTriedPath && (reason !== "pending" || late)) {
+        cam.p2pTriedPath = pic.path;
+        try {
+          const buf = await fetchStationImage(cam, pic);
+          store(cam, buf, `event:${cam.eventImageName}, von der Station`);
+          return;
+        } catch (err) {
+          const msg = String(err?.message ?? err).slice(0, 120);
+          log(`${cam.name}: Ereignisbild von der Station nicht abrufbar (${msg})`);
+        }
+      }
     }
     log(`${cam.name}: Ereignisbild nicht verfuegbar (${cam.eventImageName}: ${reason})`);
     // Hoechstens alle 10 min je Kamera nachladen, um Eufy nicht mit Abrufen zu fluten
