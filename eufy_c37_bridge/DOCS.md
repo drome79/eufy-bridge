@@ -16,6 +16,8 @@ Welche Geräte unterstützt werden, steht in der [README](../README.md#unterstü
   Für Installationen ohne `eufy-security-ws`. Andere Kameras als die C37 werden dabei nie von selbst geweckt.
 - `event_diagnostics` (Standard an): schreibt zu jeder Eufy-Push-Meldung eine Zeile `[Diagnose]` ins Protokoll
   (Bild-Link ja/nein, Zuordnung, Felder – ohne vollständigen Link) und gibt Warnungen des SDK aus. Mit `false` aus.
+- `event_image_p2p` (Standard an): Kommt kein brauchbares Push-Bild, holt die Bridge das Ereignisbild per P2P direkt von
+  der Station (Klingel bzw. HomeBase). Mit `false` aus.
 - `refresh_minutes`: Alle wie viele Minuten ein frisches Live-Bild geholt wird (0 = nie, nur bei Ereignissen).
 - `min_live_interval_minutes`: Mindestabstand zwischen zwei Live-Bildern pro Kamera (Akku).
 - `port`: HTTP-Port (Standard 8099).
