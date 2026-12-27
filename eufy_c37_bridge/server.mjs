@@ -336,10 +336,21 @@ function sdkLogger() {
     if (x !== undefined) { try { s += " " + JSON.stringify(x); } catch {} }
     return s.replace(/(token|sign|auth|key)=[^&\s"]+/gi, "$1=***").slice(0, 400);
   };
+  // Das SDK meldet einen nicht-numerischen Wert bei jedem Abgleich erneut (z. B. nightVision "true", etwa
+  // einmal pro Minute). Jede solche Meldung samt Wert nur einmal je Start ausgeben.
+  const seen = new Set();
+  const warn = (m, x) => {
+    const s = fmt(m, x);
+    if (s.includes("wire value is not numeric")) {
+      if (seen.has(s)) return;
+      seen.add(s);
+      log("[SDK]", s, "(weitere gleiche Meldungen werden unterdrückt)");
+    } else log("[SDK]", s);
+  };
   return {
     debug: (m, x) => { if (EVENT_DIAG && /\[(push|stored-snapshot)/.test(String(m))) log("[SDK]", fmt(m, x)); },
     info: () => {},
-    warn: (m, x) => log("[SDK]", fmt(m, x)),
+    warn,
     error: (m, x) => log("[SDK]", fmt(m, x)),
   };
 }
