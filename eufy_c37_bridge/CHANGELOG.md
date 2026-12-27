@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.8
+- **Weniger Lärm im Protokoll.** Die SDK-Warnung `property "nightVision" declared "enum" but wire value is not numeric`
+  erschien etwa einmal pro Minute. Die Bridge gibt jede solche Meldung samt Wert jetzt nur noch einmal je Start aus.
+  Alle anderen Warnungen und Fehler bleiben unverändert.
+
 ## 0.13.7
 - **Ereignisbild direkt von der Station.** Die Diagnose aus 0.13.5 hat zwei Ursachen gezeigt:
   - Türklingel: Eufy schickt das Push-Bild jetzt im Format `v8_eufysecurity:`, das das SDK (auch 0.7.0-beta) nicht
